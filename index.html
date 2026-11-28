@@ -947,6 +947,49 @@ mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;b
 @media (max-width:640px){.sp-donut{grid-template-columns:1fr;gap:18px}.sp-ring{max-width:210px}.sp-head{padding:16px 18px;gap:12px}.sp-body{padding:0 14px 16px}.sp-mini{max-width:90px}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 @media (prefers-reduced-motion: reduce){#view{transition:none}}
+
+/* v0.82 polish */
+.toast-top{}
+@media (max-width:899px){.toast{top:auto;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px)}.toast.on{transform:translate(-50%,0)}
+  body:has(#modal .dialog) .toast{bottom:auto;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px)}body:has(#modal .dialog) .toast.on{transform:translate(-50%,0)}}
+.tab .tl{display:none}
+.tab.on{width:auto;padding:0 16px 0 14px;display:flex;align-items:center;gap:7px}
+.tab.on .tl{display:inline;font-size:14px;font-weight:700;color:var(--bg)}
+.tab.on{color:var(--bg)}
+.dock nav .tab:not(.on){width:44px}
+.dind{transition:transform .45s var(--spring),width .45s var(--spring)}
+@media (max-width:379px){.tab.on{width:52px;padding:0;display:grid}.tab.on .tl{display:none}}
+.sp-xsep{height:1px;background:var(--line);margin:6px 12px}
+.sp-xrow{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;text-align:left;width:100%}
+.sp-xrow i{width:10px;height:10px;border-radius:3px;flex:none}
+.sp-xrow i.debt{border:2px solid var(--danger);box-sizing:border-box}
+.sp-xrow span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-xrow small{font-weight:400;color:var(--muted)}
+.sp-xrow b{font-weight:700}.sp-xrow b.neg{color:var(--danger)}
+.sp-xrow em{width:38px;flex:none}
+.sp-xrow.total span{color:var(--muted);font-weight:500}.sp-xrow.total b{font-weight:800}
+button.sp-xrow:hover{background:var(--surface2)}
+.sp-list .sp-keys{margin-top:8px}
+.gs{background:var(--surface);border-radius:var(--r-card);padding:20px;margin-top:18px;display:flex;flex-direction:column;gap:14px}
+.gs-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.gs-h b{display:block;font-size:21px;font-weight:800;letter-spacing:-.03em}
+.gs-h span{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.gs-h em{font-style:normal;font-size:13px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:5px 10px;border-radius:var(--r-pill);white-space:nowrap}
+.gs-bar{height:6px;border-radius:var(--r-pill);background:var(--surface2);overflow:hidden}
+.gs-bar span{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .5s var(--ease)}
+.gs-list{display:flex;flex-direction:column}
+.gs-step{display:flex;align-items:center;gap:14px;min-height:56px;width:100%;text-align:left;color:var(--text);border-top:1px solid var(--line)}
+.gs-step:first-child{border-top:0}
+.gs-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--other);box-sizing:border-box;flex:none;display:grid;place-items:center}
+.gs-step.done .gs-dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.gs-dot svg.i{width:14px;height:14px;stroke-width:3}
+.gs-t{flex:1;min-width:0}.gs-t b{display:block;font-size:15px;font-weight:600}.gs-t small{display:block;font-size:13px;color:var(--muted)}
+.gs-step.done .gs-t b{color:var(--muted);text-decoration:line-through}
+.gs-go{width:18px;height:18px;color:var(--muted)}
+button.gs-step:hover .gs-go{color:var(--text)}
+.gs-note{margin:0;font-size:12px;color:var(--muted)}
+@media (min-width:900px){.gs{max-width:640px}}
+
 </style>
 
 <div class="app">
@@ -1010,7 +1053,7 @@ const ACCOUNT_TYPES = {
 };
 const CURRENCIES = ['CHF', 'USD'];
 /* App version: bumped on every published update (0.51 = update 51) */
-const APP_VERSION = '0.81';
+const APP_VERSION = '0.82';
 const STORE_KEY = 'famlyfi.v1';
 
 /* =========================================================
@@ -1444,6 +1487,12 @@ function mobileCards(t, f, a, goal) {
   }
   return h;
 }
+function debtRows(a) {
+  const debts = db.accounts.filter(x => x.type === 'credit' && x.balance > 0).sort((x, y) => y.balance - x.balance);
+  if (!debts.length) return '';
+  return `<div class="sp-xsep"></div>${debts.map(x => `<button class="sp-xrow" data-act="edit-account" data-id="${x.id}"><i class="debt"></i><span>${esc(x.name)}<small> · debt</small></span><b class="num neg">−${fmt(x.balance)}</b><em></em></button>`).join('')}
+    <div class="sp-xrow total"><i></i><span>Net worth</span><b class="num">${(a.net < 0 ? '−' : '') + fmt(a.net)}</b><em></em></div>`;
+}
 function accountsBreakdown(a, mt, extra = {}) {
   if (!db.accounts.length) return '';
   const pal = ['var(--g-sky)', 'var(--g-violet)', 'var(--g-mint)', 'var(--g-pink)', 'var(--g-lime)', 'var(--g-sand)', 'var(--accent)'];
@@ -1453,7 +1502,8 @@ function accountsBreakdown(a, mt, extra = {}) {
     return { name: x.name, v: x.balance, shown: (debt ? '−' : '') + fmt(x.balance), c: debt ? 'var(--danger)' : pal[k++ % pal.length], icon: t.icon, act: 'edit-account', id: x.id, keep: debt };
   });
   return segs.length ? breakdownCard(extra.compact ? 'h-accounts' : 'accounts', { ...extra, mt, title: 'Where your money is', sub: `${cur()} ${fmt(a.cash + a.invested)} assets${a.debt ? ` · ${fmt(a.debt)} debt` : ''}`,
-    center: `<span>Net worth</span><b class="num">${(a.net < 0 ? '−' : '') + fmt(a.net)}</b><small>${cur()}</small>`, ...extra, segs }) : '';
+    center: `<span>Assets</span><b class="num">${fmt(a.cash + a.invested)}</b><small>${cur()}</small>`,
+    keysExtra: extra.compact ? '' : debtRows(a), ...extra, segs }) : '';
 }
 /* Pinning: up to 3 groups per page stay on top. k = 'g' (Finance groups) or 'a' (account groups) */
 const PIN_MAX = 3;
@@ -1601,6 +1651,21 @@ function mobileTop(title) {
   return `<div class="mtop">${title ? `<h1 class="mtitle">${title}</h1>` : `<a class="brand" href="#home">Famlyfi<i></i></a>`}
     <div class="right"><a class="avatar ${avCls()}" style="${avStyle()}" href="#profile" aria-label="Profile">${avInner(name)}</a></div></div>`;
 }
+function getStarted() {
+  if (db.example) return '';
+  const steps = [
+    ['income', 'Add your income', 'Salary, side job, rent you receive…', db.items.some(i => i.type === 'income')],
+    ['expense', 'Add your expenses', 'Rent, insurance, subscriptions…', db.items.some(i => i.type !== 'income')],
+    ['account', 'Add an account', 'So your net worth is real', db.accounts.length > 0]];
+  const n = steps.filter(x => x[3]).length;
+  if (n === steps.length) return '';
+  return `<section class="gs" aria-label="Get started"><div class="gs-h"><div><b>Get started</b><span>${steps.length} quick steps to see your month</span></div><em class="num">${n} of ${steps.length}</em></div>
+    <div class="gs-bar"><span style="width:${n / steps.length * 100}%"></span></div>
+    <div class="gs-list">${steps.map(([k, t, sub, done]) => done
+      ? `<div class="gs-step done"><span class="gs-dot">${icon(UI.check)}</span><span class="gs-t"><b>${t}</b></span></div>`
+      : `<button class="gs-step" data-act="gs-step" data-v="${k}"><span class="gs-dot"></span><span class="gs-t"><b>${t}</b><small>${sub}</small></span>${icon(UI.right, 'gs-go')}</button>`).join('')}</div>
+    <p class="gs-note">Disappears once all ${steps.length} are done.</p></section>`;
+}
 function exampleBanner() {
   if (!db.example) return '';
   if (ui.danger === 'fresh') return `<div class="banner confirm"><span>Remove all example categories, items, accounts and goals?</span>
@@ -1618,7 +1683,7 @@ const Views = {
     const groups = [...db.groups].sort((x, y) => Math.abs(Calc.groupNet(y.id)) - Math.abs(Calc.groupNet(x.id))).slice(0, 5);
     const goal = db.goals[0];
     const outs = Calc.spendGroups();
-    return `${mobileTop()}${exampleBanner()}
+    return `${mobileTop()}${exampleBanner()}${getStarted()}
     <div class="eyebrow gap-hero">Left over every ${per()}</div>
     ${heroLeft(t, f, 'left')}
     <div class="split m-only"><div><span>Income</span><b class="num pos">${numEl('in2', t.inn * f, 'signed')}</b></div><div><span>Expense</span><b class="num">${numEl('out2', -t.out * f, 'signed')}</b></div></div>
@@ -1778,8 +1843,10 @@ const Views = {
       <div class="prog" style="--c:var(--g-sky)"><span style="width:${goalPct(g)}%"></span></div>
       ${g.date ? `<div class="sub" style="margin-top:12px">Target ${monthName(g.date)}</div>` : ''}</button>`).join('');
     return `${mobileTop('Goals')}
-    <div class="topbar" style="align-items:flex-end"><h1 class="title dt-only">Goals</h1><button class="btn primary" data-act="new-goal">${icon(UI.plus)}New goal</button></div>
-    <div class="eyebrow" style="margin-top:14px">${db.goals.length ? (curs.length === 1 ? `${curs[0]} ${fmt(total)} saved of ${fmt(target)}` : `${db.goals.length} goals · ${done} reached`) : 'Save toward something'}</div>
+    ${db.goals.length && curs.length === 1 ? `<div class="topbar"><div class="eyebrow">Saved toward your goals</div><button class="btn primary" data-act="new-goal">${icon(UI.plus)}New goal</button></div>
+    <div class="hero-row" style="margin-top:6px"><h1 class="hero num">${numEl('gtot', total, 'abs')}</h1><div class="hero-unit">${curs[0]}<span> of ${fmt(target)}</span></div></div>`
+    : `<div class="topbar" style="align-items:flex-end"><h1 class="title dt-only">Goals</h1><button class="btn primary" data-act="new-goal">${icon(UI.plus)}New goal</button></div>
+    <div class="eyebrow" style="margin-top:14px">${db.goals.length ? `${db.goals.length} goals · ${done} reached` : 'Save toward something'}</div>`}
     ${main ? mainCard : `<div class="empty" style="margin-top:28px"><h3>Set your first goal</h3><p>Pick something you're saving for and track it with milestones.</p><button class="btn primary" data-act="new-goal">${icon(UI.plus)}New goal</button></div>`}
     ${rest.length ? `<div class="grid2" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">${minis}</div>` : ''}`;
   },
@@ -1791,6 +1858,9 @@ const Views = {
     if (!ui.hy || !years.includes(ui.hy)) ui.hy = years[years.length - 1];
     const allT = !!ui.hall && all.length > 1, cmp = !allT && ui.hcmp && years.length > 1, y = ui.hy, yPrev = years[years.indexOf(y) - 1] || years[years.length - 2];
     const rowsY = yy => all.filter(x => x.m.startsWith(yy));
+    const hStat = (c, ic, label, a2, b2, goodUp, sub) => Math.round(a2 - b2) === 0
+      ? statCard('var(--muted)', ic, label, '0', `No change · ${sub}`)
+      : statCard(c, ic, label, delta(a2, b2, goodUp), sub);
     const cur0 = all[all.length - 1], prev = all[all.length - 2];
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const delta = (a2, b2, goodUp = true) => {
@@ -1847,20 +1917,20 @@ const Views = {
       return `<div class="h-row"><span class="h-m">${monthName(x.m)}${x.m === nowYM ? '<em>This month</em>' : ''}</span>
         <span class="num dt-only">${fmt(x.inn)}</span><span class="num dt-only">${fmt(x.out)}</span><span class="num dt-only h-sv">${fmt(x.save)}</span>
         <span class="num h-nw">${fmt(x.net)}${p ? `<small class="${x.net >= p.net ? 'good' : 'bad'}">${x.net >= p.net ? '+' : '−'}${fmt(x.net - p.net)}</small>` : ''}</span></div>`; }).join('');
-    const switcher = `<div class="h-years"><div class="seg sm">${years.map(yy => `<button class="${yy === y ? 'on' : ''}" data-act="h-year" data-v="${yy}">${yy}</button>`).join('')}</div>
-      ${years.length > 1 ? `<button class="chip ${cmp ? 'dark' : ''}" data-act="h-cmp" aria-pressed="${!!cmp}">${icon(UI.hist)}Compare years</button>` : ''}</div>`;
+    const switcher = `<div class="h-years"><div class="seg sm" role="group" aria-label="Chart range">${years.map(yy => `<button class="${yy === y && !allT ? 'on' : ''}" data-act="h-year" data-v="${yy}" aria-pressed="${yy === y && !allT}">${yy}</button>`).join('')}${all.length > 1 ? `<button class="${allT ? 'on' : ''}" data-act="h-range" data-v="all" aria-pressed="${allT}">All time</button>` : ''}</div>
+      ${years.length > 1 ? `<button class="chip ${cmp ? 'dark' : ''}" data-act="h-cmp" aria-pressed="${!!cmp}">${icon(UI.hist)}Compare</button>` : ''}</div>`;
     return `${mobileTop('History')}
     <div class="eyebrow gap-hero">Net worth today</div>
     <div class="hero-row"><h1 class="hero num">${numEl('hnw', cur0.net, 'left')}</h1><div class="hero-unit">${cur()}</div></div>
     ${prev ? `<p class="h-sub">${delta(cur0.net, prev.net)}<span>since ${monthName(prev.m)}</span></p>` : ''}
     ${switcher}
-    <section class="spend h-card" style="margin-top:16px"><div class="sp-head"><span class="sp-ttl"><span>${allT ? 'Net worth over time' : cmp ? `Net worth · ${yPrev} vs ${y}` : `Net worth in ${y}`}</span><small>${allT ? `Since ${monthName(all[0].m)} · ${delta(cur0.net, all[0].net)}` : `${rowsY(y).length} ${rowsY(y).length === 1 ? 'month' : 'months'} tracked`}</small></span>${all.length > 1 ? `<div class="seg sm h-range" role="group" aria-label="Chart range"><button class="${allT ? '' : 'on'}" data-act="h-range" data-v="year" aria-pressed="${!allT}">${y}</button><button class="${allT ? 'on' : ''}" data-act="h-range" data-v="all" aria-pressed="${allT}">All time</button></div>` : ''}</div><div class="sp-body">${chart}</div></section>
+    <section class="spend h-card" style="margin-top:16px"><div class="sp-head"><span class="sp-ttl"><span>${allT ? 'Net worth over time' : cmp ? `Net worth · ${yPrev} vs ${y}` : `Net worth in ${y}`}</span><small>${allT ? `Since ${monthName(all[0].m)} · ${delta(cur0.net, all[0].net)}` : `${rowsY(y).length} ${rowsY(y).length === 1 ? 'month' : 'months'} tracked`}</small></span></div><div class="sp-body">${chart}</div></section>
     ${cmpCard}
     ${!cmp && prev ? `<div class="cards" style="margin-top:16px">
-      ${statCard('var(--g-sky)', UI.wallet, 'Net worth', delta(cur0.net, prev.net), `vs ${ymShort(prev.m)}`)}
-      ${statCard('var(--g-coral)', UI.down, 'Spending', delta(cur0.out, prev.out, false), `${fmt(cur0.out)} this month`)}
-      ${statCard('var(--g-sky)', UI.pie, 'Saved', delta(cur0.save, prev.save), `${fmt(cur0.save)} this month`)}
-      ${statCard('var(--g-mint)', UI.up, 'Income', delta(cur0.inn, prev.inn), `${fmt(cur0.inn)} this month`)}</div>` : ''}
+      ${hStat('var(--g-sky)', UI.wallet, 'Net worth', cur0.net, prev.net, true, `vs ${ymShort(prev.m)}`)}
+      ${hStat('var(--g-coral)', UI.down, 'Spending', cur0.out, prev.out, false, `${fmt(cur0.out)} this month`)}
+      ${hStat('var(--g-sky)', UI.pie, 'Saved', cur0.save, prev.save, true, `${fmt(cur0.save)} this month`)}
+      ${hStat('var(--g-mint)', UI.up, 'Income', cur0.inn, prev.inn, true, `${fmt(cur0.inn)} this month`)}</div>` : ''}
     <section class="spend h-card" style="margin-top:16px"><div class="sp-head"><span class="sp-ttl"><span>Month by month · ${y}</span><small>${cur()} per month</small></span></div>
       <div class="h-table"><div class="h-row h-th"><span>Month</span><span class="dt-only">Income</span><span class="dt-only">Spending</span><span class="dt-only">Saved</span><span>Net worth</span></div>${tableRows}</div></section>`;
   },
@@ -1963,13 +2033,13 @@ function breakdownCard(key, o) {
         <div class="sp-center">${o.center}</div></div>
       <div class="sp-keys">${segs.map((x, i) => `<button class="sp-key" data-act="bd-sel" data-k="${key}" data-i="${i}" style="--c:${x.c}">
           <i></i><span>${esc(x.name)}</span><b class="num">${x.shown}</b><em class="num">${pct(x.v)}%</em></button>`).join('')}
-        ${extra && !o.compact ? `<button class="sp-more" data-act="bd-view" data-k="${key}" data-v="list">See all ${colored.length}${icon(UI.right)}</button>` : ''}</div></div>`;
+        ${extra && !o.compact ? `<button class="sp-more" data-act="bd-view" data-k="${key}" data-v="list">See all ${colored.length}${icon(UI.right)}</button>` : ''}${o.keysExtra || ''}</div></div>`;
   } else {
     const max = Math.max(...colored.map(x => x.v)) || 1;
     body = `<div class="sp-list">${[...colored].sort((a, b) => b.v - a.v).map((x, i) => `<button class="sp-li" data-act="${x.act}" data-id="${x.id}" style="--c:${x.c};--i:${i}">
         <span class="tint" style="--c:${x.c}">${icon(x.icon)}</span>
         <span class="sp-li-m"><span class="sp-li-t"><span>${esc(x.name)}</span><b class="num">${x.shown} <em>${pct(x.v)}%</em></b></span>
-          <span class="sp-track"><span style="width:${x.v / max * 100}%"></span></span></span></button>`).join('')}</div>`;
+          <span class="sp-track"><span style="width:${x.v / max * 100}%"></span></span></span></button>`).join('')}${o.keysExtra ? `<div class="sp-keys">${o.keysExtra}</div>` : ''}</div>`;
   }
   if (o.compact) return `<section class="spend open compact" style="margin-top:${o.mt || 22}px">${head}<div class="sp-body">${body}</div>${o.footer || ''}</section>`;
   return `<section class="spend open" style="margin-top:${o.mt || 22}px">${head}
@@ -2180,13 +2250,13 @@ const Modals = {
         <div class="d-acts"><button class="close" data-act="m-gmenu" aria-label="Goal options" aria-expanded="${!!d.menu}">${icon(UI.dots)}</button><button class="close" data-act="close" aria-label="Close">${icon(UI.x)}</button></div></div>
       ${menu}
       <input id="f-title" class="bigname" data-in="title" value="${esc(d.title)}" placeholder="Goal name" aria-label="Goal name">
-      <label class="amtrow"><input id="f-target" class="bigamt num pos" data-in="target" value="${esc(d.target)}" inputmode="decimal" placeholder="0" aria-label="Target amount"><span class="cur">${esc(gc)}</span></label>
+      <label class="amtrow"><input id="f-target" class="bigamt num" data-in="target" value="${esc(d.target)}" inputmode="decimal" placeholder="0" aria-label="Target amount"><span class="cur">${esc(gc)}</span></label>
       <div class="hint" id="g-hint" style="margin-bottom:14px">${goalHint(d)}</div>
       ${acc ? `<button class="glinked" data-act="m-goal-acct">${icon(UI.wallet)}Fills up from <b>${esc(acc.name)}</b></button>` : ''}
       <div class="gtiles">
         <label class="gtile ${acc ? 'auto' : ''}"><span>Saved so far</span>${acc ? `<b class="num">${fmt(acc.balance)}</b>` : `<input id="f-cur" class="num" data-in="current" value="${esc(d.current)}" inputmode="decimal" placeholder="0">`}</label>
         <label class="gtile"><span>Starts from</span><input id="f-start" class="num" data-in="start" value="${esc(d.start || '')}" inputmode="decimal" placeholder="0"></label>
-        <label class="gtile"><span>Milestone every</span><input id="f-step" class="num" data-in="step" value="${esc(d.step || '')}" inputmode="decimal" placeholder="${autoStep}"></label>
+        <label class="gtile"><span>Step</span><input id="f-step" class="num" data-in="step" aria-label="Milestone every" value="${esc(d.step || '')}" inputmode="decimal" placeholder="${autoStep}"></label>
       </div>
       ${dpField(d, { key: 'date', kind: 'month', label: 'Target month', placeholder: 'No deadline', min: curYM() })}
       ${confirm}
@@ -2267,7 +2337,7 @@ function buildShell() {
       ${navList().map(([k, l, d]) => `<a class="nav" id="nav-${k}" href="#${k}">${icon(d)}${l}<span class="cnt"></span></a>`).join('')}</div>
     <div class="side-foot" id="side-foot"></div>`;
   $('#dock').innerHTML = `<nav aria-label="Main navigation"><span class="dind instant" id="dind"></span>
-      ${navList().map(([k, l, d]) => `<a class="tab" id="tab-${k}" href="#${k}" aria-label="${l}">${icon(d)}</a>`).join('')}</nav>
+      ${navList().map(([k, l, d]) => `<a class="tab" id="tab-${k}" href="#${k}" aria-label="${l}">${icon(d)}<span class="tl">${l}</span></a>`).join('')}</nav>
     <button class="fab" id="fab" data-act="add-item" aria-label="Add item">${icon(UI.plus)}</button>`;
   shellBuilt = true;
 }
@@ -2279,7 +2349,7 @@ function moveIndicators() {
     else ind.style.opacity = 0;
   }
   if (dind) {
-    if (tab && tab.offsetWidth) { dind.style.opacity = 1; dind.style.transform = `translateX(${tab.offsetLeft}px)`; }
+    if (tab && tab.offsetWidth) { dind.style.opacity = 1; dind.style.transform = `translateX(${tab.offsetLeft}px)`; dind.style.width = tab.offsetWidth + 'px'; }
     else dind.style.opacity = 0;
   }
   requestAnimationFrame(() => { ind?.classList.remove('instant'); dind?.classList.remove('instant'); });
@@ -2317,7 +2387,7 @@ function animateNums(entering) {
   const prev = ui.nums || (ui.nums = {});
   document.querySelectorAll('#view [data-nk]').forEach(el => {
     const k = el.dataset.nk, to = +el.dataset.n, f = el.dataset.f;
-    const from = entering ? 0 : (k in prev ? prev[k] : to);
+    const from = k in prev ? prev[k] : (entering && !ui.numsBooted ? 0 : to);
     prev[k] = to;
     if (REDUCED || Math.round(from) === Math.round(to)) return;
     const t0 = performance.now(), dur = entering ? 1000 : 650;
@@ -2329,6 +2399,7 @@ function animateNums(entering) {
     };
     requestAnimationFrame(step);
   });
+  if (entering) ui.numsBooted = true;
 }
 function render(entering = false) {
   migrateHist(); db.accounts.forEach(a => { a.balance = latestBal(a); });
@@ -2412,6 +2483,15 @@ const blankItem = groupId => ({ name: '', amount: '', type: 'expense', freq: 'mo
 const handlers = {
   period: el => Actions.setting('period', el.dataset.v),
   nav: el => go(el.dataset.v),
+  'gs-step': el => {
+    const v = el.dataset.v;
+    if (v === 'account') return handlers['new-account']({ dataset: {} });
+    handlers['add-item']({ dataset: {} });
+    if (v === 'income' && ui.modal) {
+      const d = ui.modal.kind === 'item' ? ui.modal.d : ui.modal.d.returnTo && ui.modal.d.returnTo.d;
+      if (d) { d.type = 'income'; if (d.gAuto) d.groupId = defaultGroup('income'); renderModal(); }
+    }
+  },
   'add-item': el => { if (!db.groups.length) { openModal('group', { name: '', icon: 'home', color: 'violet', returnTo: { kind: 'item', d: blankItem() } }); toast('Create a category first'); return; } openModal('item', blankItem(el.dataset.group)); },
   'edit-item': el => { const i = db.items.find(x => x.id === el.dataset.id); openModal('item', { id: i.id, name: i.name, amount: fmtIn(i.amount), type: i.type, freq: i.freq, groupId: i.groupId, note: i.note || '', start: i.start || '', end: i.end || '', datesOpen: !!(i.start || i.end), view: 'main' }); },
   'su-cur': el => { db.settings.currency = el.dataset.v; Store.save(); renderSetup(); },
@@ -2426,7 +2506,7 @@ const handlers = {
     db.open = db.groups.map(g => g.id); db.onboard = false; ui.su = null;
     location.hash = '#overview'; commit("You're all set. Add your first expense.");
   },
-  'h-year': el => { ui.hy = el.dataset.v; render(); },
+  'h-year': el => { ui.hy = el.dataset.v; ui.hall = false; render(); },
   'h-cmp': () => { ui.hcmp = !ui.hcmp; if (ui.hcmp) ui.hall = false; render(); },
   'h-range': el => { ui.hall = el.dataset.v === 'all'; if (ui.hall) ui.hcmp = false; render(); },
   'open-signin': () => { if (!Cloud.sb) { toast('Sign-in is loading, try again in a moment'); return; } openModal('signin', { email: '', step: 'pw', pw: '' }); setTimeout(() => $('#si-email')?.focus(), 80); },
@@ -2940,6 +3020,7 @@ document.addEventListener('pointerdown', e => {
 }, true);
 // ---- "What's new" note, shown once after the app updates (newest first; keep each line short) ----
 const WHATS_NEW = {
+  '0.82': ['A cleaner look: one simple year switch in History, calmer numbers, a clearer Accounts chart and a Get started guide'],
   '0.81': ['Stability fixes: safer saving and smoother sync between devices'],
   '0.80': ['Your devices now merge changes instead of overwriting each other', 'You stay signed in, even with a weak connection', 'Cents and comma decimals (12,50) are kept exactly', 'History: see your net worth over all time'],
   '0.79': ['Updates now reach the desktop app within seconds'],
